@@ -1019,10 +1019,13 @@
                 }
 
                 // Solo una confirmación del servidor habilita la continuación.
+                const esDuplicado = resultado.duplicate === true;
                 registroGuardado = true;
                 tokenRegistro = '';
                 const mensaje = [
-                    '¡Hola Viraliza Comayagua! Quiero coordinar mi video gratis para mi negocio.',
+                    esDuplicado
+                        ? '¡Hola Viraliza Comayagua! Mi negocio ya está registrado y quiero dar seguimiento a mi solicitud de video gratis.'
+                        : '¡Hola Viraliza Comayagua! Quiero coordinar mi video gratis para mi negocio.',
                     '',
                     '*Datos del negocio:*',
                     `- Propietario o encargado: ${nombre}`,
@@ -1035,9 +1038,11 @@
                 const continuar = document.getElementById('registro-whatsapp-link');
                 continuar.href = enlace;
                 continuar.hidden = false;
-                textoBoton.textContent = 'Solicitud recibida';
+                textoBoton.textContent = esDuplicado ? 'Negocio ya registrado' : 'Solicitud recibida';
                 estadoVerificacion('Verificación completada.');
-                mostrarRegistro('¡Solicitud recibida! Te estamos llevando a WhatsApp. Si no se abre, utiliza el enlace de abajo.', 'success');
+                mostrarRegistro(esDuplicado
+                    ? 'Tu negocio ya está registrado. No se ha creado una nueva solicitud. Te llevaremos a WhatsApp para darle seguimiento. Si no se abre, utiliza el enlace de abajo.'
+                    : '¡Solicitud recibida! Te estamos llevando a WhatsApp. Si no se abre, utiliza el enlace de abajo.', 'success');
                 // Misma pestaña para evitar bloqueos de ventanas emergentes en móviles.
                 try { window.location.assign(enlace); } catch { /* El enlace manual permanece disponible. */ }
             } catch (error) {
