@@ -951,6 +951,28 @@
             aviso.hidden = false;
         }
 
+        // Al volver desde WhatsApp, limpiar únicamente una solicitud ya confirmada.
+        window.addEventListener('pageshow', () => {
+            if (!registroGuardado) return;
+            const form = document.getElementById('whatsappForm');
+            const boton = document.getElementById('registro-submit');
+            const aviso = document.getElementById('registro-feedback');
+            const continuar = document.getElementById('registro-whatsapp-link');
+            registroGuardado = false;
+            registroEnCurso = false;
+            tokenRegistro = '';
+            form.reset();
+            form.querySelectorAll('input, select').forEach(campo => { campo.disabled = false; });
+            boton.removeAttribute('aria-busy');
+            document.getElementById('registro-submit-texto').textContent = 'Registrar y continuar a WhatsApp';
+            aviso.hidden = true;
+            aviso.textContent = '';
+            delete aviso.dataset.state;
+            continuar.hidden = true;
+            continuar.removeAttribute('href');
+            reiniciarVerificacion();
+        });
+
         async function enviarAWhatsApp(event) {
             event.preventDefault();
             if (registroEnCurso || registroGuardado) return;
