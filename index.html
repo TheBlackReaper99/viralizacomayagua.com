@@ -212,6 +212,28 @@
         /* Misión, visión y valores */
         .filosofia-vc{background:#f5f8fa;padding:80px 20px;color:#0b3c5d;font-family:inherit}.filosofia-vc__container{max-width:1120px;margin:auto}.filosofia-vc__eyebrow{color:#c2410c;font-size:.75rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.filosofia-vc h2{font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.1;margin:.5rem 0 1rem}.filosofia-vc__intro{max-width:700px;color:#475569;line-height:1.65}.filosofia-vc__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:32px 0}.filosofia-vc__card,.filosofia-vc__valor{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:26px;box-shadow:0 12px 30px rgba(11,60,93,.06)}.filosofia-vc h3{font-size:1.25rem;margin:0 0 10px}.filosofia-vc p{line-height:1.65}.filosofia-vc__values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.filosofia-vc__valor{padding:20px}.filosofia-vc__valor h4{color:#c2410c;font-size:1rem;margin:0 0 8px}.filosofia-vc__valor p{color:#475569;font-size:.9rem;margin:0}.filosofia-vc__card p{color:#475569;margin:0}@media(max-width:800px){.filosofia-vc__values{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.filosofia-vc{padding:56px 16px}.filosofia-vc__grid,.filosofia-vc__values{grid-template-columns:1fr}}
     </style>
+
+    <!-- Estilos exclusivos del formulario de registro CRM -->
+    <style>
+      .crm-consent { display:flex; align-items:flex-start; gap:12px; padding:16px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; color:#334155; }
+      .crm-consent input { flex:0 0 auto; width:20px; height:20px; margin-top:2px; accent-color:#0B3C5D; cursor:pointer; }
+      .crm-consent label { flex:1; cursor:pointer; font-size:.875rem; line-height:1.55; }
+      .crm-privacy { margin-top:8px; color:#475569; font-size:.8rem; line-height:1.6; }
+      .crm-privacy a, .crm-fallback a { color:#0B3C5D; text-decoration:underline; overflow-wrap:anywhere; font-weight:700; }
+      .crm-security { padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; min-width:0; }
+      .crm-security-heading { color:#0B3C5D; font-size:.875rem; font-weight:700; margin-bottom:8px; }
+      #turnstile-widget { min-width:0; max-width:100%; min-height:65px; }
+      #turnstile-widget iframe { max-width:100%; }
+      #turnstile-status { margin-top:8px; color:#475569; font-size:.75rem; }
+      #registro-submit:disabled { opacity:.65; cursor:not-allowed; transform:none; }
+      #registro-feedback { margin-top:12px; padding:12px 14px; border-radius:10px; font-size:.875rem; line-height:1.5; overflow-wrap:anywhere; }
+      #registro-feedback[data-state="error"] { color:#991b1b; background:#fef2f2; border:1px solid #fecaca; }
+      #registro-feedback[data-state="success"] { color:#166534; background:#f0fdf4; border:1px solid #bbf7d0; }
+      #registro-feedback[data-state="loading"] { color:#0b3c5d; background:#eff6ff; border:1px solid #bfdbfe; }
+      #registro-whatsapp-link { display:block; padding:12px; border-radius:10px; color:#fff; background:#047857; text-align:center; font-weight:700; }
+      #registro-whatsapp-link[hidden], #registro-feedback[hidden] { display:none; }
+      .crm-fallback { font-size:.8rem; color:#475569; line-height:1.5; text-align:center; }
+    </style>
 </head>
 <body class="bg-lightBg text-slate-800 font-sans antialiased selection:bg-accent selection:text-white">
 
@@ -645,7 +667,7 @@
   </div>
 </section>
 
-    <!-- FORMULARIO DE REGISTRO CONECTADO A WHATSAPP -->
+    <!-- FORMULARIO DE REGISTRO CONECTADO A SUPABASE Y WHATSAPP -->
     <section id="registro" class="py-20 bg-primary text-white relative overflow-hidden">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="bg-white text-slate-800 p-6 sm:p-12 rounded-3xl shadow-2xl border border-white/20">
@@ -657,18 +679,18 @@
                 </div>
 
                 <noscript>
-                    <p class="text-center text-sm text-slate-700 mb-6">Para solicitar tu video sin JavaScript, <a class="font-bold underline text-accent" href="https://wa.me/50492191396">escríbenos directamente por WhatsApp</a>.</p>
+                    <p class="text-center text-sm text-slate-700 mb-6">Para solicitar tu video sin JavaScript (sin registro automático), <a class="font-bold underline text-accent" href="https://wa.me/50492191396">escríbenos directamente por WhatsApp</a>.</p>
                     <style>#whatsappForm { display: none; }</style>
                 </noscript>
-                <form id="whatsappForm" class="space-y-5 sm:space-y-6" onsubmit="enviarAWhatsApp(event)">
+                <form id="whatsappForm" method="post" class="space-y-5 sm:space-y-6" onsubmit="enviarAWhatsApp(event)">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
                         <div>
                             <label for="nombre" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Nombre del Propietario / Encargado</label>
-                            <input type="text" id="nombre" name="nombre" required pattern=".*\S.*" title="Escribe tu nombre; no puede contener solo espacios." autocomplete="name" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all duration-300 text-sm" placeholder="Ej. María Pérez">
+                            <input type="text" id="nombre" name="nombre" required minlength="2" maxlength="150" pattern=".*\S.*" title="Escribe tu nombre; no puede contener solo espacios." autocomplete="name" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all duration-300 text-sm" placeholder="Ej. María Pérez">
                         </div>
                         <div>
                             <label for="comercio" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Nombre del Comercio</label>
-                            <input type="text" id="comercio" name="comercio" required pattern=".*\S.*" title="Escribe el nombre de tu comercio." autocomplete="organization" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all duration-300 text-sm" placeholder="Ej. Cafetería Colonial">
+                            <input type="text" id="comercio" name="comercio" required minlength="2" maxlength="150" pattern=".*\S.*" title="Escribe el nombre de tu comercio." autocomplete="organization" class="w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all duration-300 text-sm" placeholder="Ej. Cafetería Colonial">
                         </div>
                     </div>
 
@@ -693,14 +715,31 @@
 
                     <div>
                         <label for="producto" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Producto o Servicio Estrella a Promocionar</label>
-                        <input type="text" id="producto" name="producto" required pattern=".*\S.*" title="Escribe el producto o servicio que deseas promocionar." class="w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all duration-300 text-sm" placeholder="Ej. Nuestro café artesanal de altura / Vestidos en tendencia">
+                        <input type="text" id="producto" name="producto" required minlength="2" maxlength="500" pattern=".*\S.*" title="Escribe el producto o servicio que deseas promocionar." class="w-full px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all duration-300 text-sm" placeholder="Ej. Nuestro café artesanal de altura / Vestidos en tendencia">
                     </div>
 
-                    <button type="submit" class="btn-interactive w-full bg-accent hover:bg-orange-800 text-white font-extrabold py-4 rounded-xl shadow-lg shadow-orange-500/25 text-center uppercase tracking-wider text-sm flex items-center justify-center gap-2 group">
-                        <i class="fa-brands fa-whatsapp text-lg transition-transform duration-300 ease-in-out group-hover:scale-105"></i>
-                        <span>Continuar a WhatsApp</span>
+                    <div>
+                        <div class="crm-consent">
+                            <input type="checkbox" id="consentimiento_datos" name="consentimiento_datos" required aria-describedby="registro-privacidad">
+                            <label for="consentimiento_datos">Autorizo a Viraliza Comayagua a almacenar los datos de mi negocio y contactarme para gestionar mi solicitud de servicio.</label>
+                        </div>
+                        <p id="registro-privacidad" class="crm-privacy">Usaremos los datos para evaluar tu solicitud, coordinar la producción y dar seguimiento comercial a este servicio. El almacenamiento se realiza mediante Supabase y la verificación mediante Cloudflare Turnstile. Al continuar, se abrirá WhatsApp para coordinar la atención. Puedes solicitar acceso, corrección o eliminación de tus datos escribiendo a <a href="mailto:viralizacomayagua@gmail.com">viralizacomayagua@gmail.com</a>.</p>
+                    </div>
+
+                    <div class="crm-security">
+                        <p class="crm-security-heading"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Verificación de seguridad</p>
+                        <div id="turnstile-widget"></div>
+                        <p id="turnstile-status" role="status" aria-live="polite">Cargando verificación de seguridad…</p>
+                    </div>
+
+                    <button id="registro-submit" type="submit" disabled class="btn-interactive w-full bg-accent hover:bg-orange-800 text-white font-extrabold py-4 rounded-xl shadow-lg shadow-orange-500/25 text-center uppercase tracking-wider text-sm flex items-center justify-center gap-2 group">
+                        <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i>
+                        <span id="registro-submit-texto">Registrar y continuar a WhatsApp</span>
                     </button>
-                    <p class="text-center text-sm text-slate-600">Revisa tus datos y envía el mensaje para reservar tu video gratuito</p>
+                    <p id="registro-feedback" role="status" aria-live="polite" hidden></p>
+                    <a id="registro-whatsapp-link" hidden>Continuar a WhatsApp</a>
+                    <p class="text-center text-sm text-slate-600">Una vez guardada tu solicitud, podrás coordinar tu video por WhatsApp. El registro no confirma automáticamente un cupo.</p>
+                    <p class="crm-fallback">¿Problemas con el formulario? <a href="https://wa.me/50492191396" target="_blank" rel="noopener noreferrer">Contáctanos por WhatsApp</a> (sin registro automático).</p>
                 </form>
             </div>
         </div>
@@ -832,28 +871,194 @@
             boton.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
         }
 
-        function enviarAWhatsApp(event) {
+        // Configuración pública: ninguna clave secreta pertenece a este archivo.
+        const REGISTRO_ENDPOINT = 'https://xitjuoijoflmsopsouir.supabase.co/functions/v1/registrar-negocio';
+        const TURNSTILE_SITE_KEY = '0x4AAAAAAGbWLo_2e0x9GrILteNbY4wtn9k';
+        let widgetRegistro = null;
+        let tokenRegistro = '';
+        let registroEnCurso = false;
+        let registroGuardado = false;
+
+        function actualizarBotonRegistro() {
+            const boton = document.getElementById('registro-submit');
+            boton.disabled = registroEnCurso || registroGuardado || !tokenRegistro;
+        }
+
+        function estadoVerificacion(mensaje) {
+            document.getElementById('turnstile-status').textContent = mensaje;
+        }
+
+        function problemaVerificacion(mensaje) {
+            tokenRegistro = '';
+            estadoVerificacion(mensaje);
+            actualizarBotonRegistro();
+        }
+
+        function iniciarTurnstile() {
+            if (widgetRegistro !== null) return;
+            const destino = document.getElementById('turnstile-widget');
+            if (!window.turnstile || !destino) {
+                problemaVerificacion('No pudimos cargar la verificación. Recarga la página o contáctanos por WhatsApp.');
+                return;
+            }
+            try {
+                widgetRegistro = window.turnstile.render(destino, {
+                    sitekey: TURNSTILE_SITE_KEY,
+                    language: 'es',
+                    theme: 'light',
+                    size: destino.clientWidth < 300 ? 'compact' : 'flexible',
+                    'response-field': false,
+                    'refresh-expired': 'auto',
+                    callback: (token) => {
+                        tokenRegistro = token;
+                        estadoVerificacion('Verificación completada. Ya puedes enviar tu solicitud.');
+                        actualizarBotonRegistro();
+                    },
+                    'expired-callback': () => {
+                        problemaVerificacion('La verificación expiró. Espera a que se renueve.');
+                    },
+                    'timeout-callback': () => {
+                        problemaVerificacion('La verificación tardó demasiado. Completa el nuevo desafío.');
+                    },
+                    'error-callback': () => {
+                        problemaVerificacion('No pudimos verificar tu navegador. Espera un momento o recarga la página.');
+                    }
+                });
+            } catch {
+                problemaVerificacion('La verificación no está disponible. Recarga la página o contáctanos por WhatsApp.');
+            }
+        }
+
+        function reiniciarVerificacion() {
+            tokenRegistro = '';
+            actualizarBotonRegistro();
+            estadoVerificacion('Renovando la verificación de seguridad…');
+            try {
+                if (window.turnstile && widgetRegistro !== null) {
+                    window.turnstile.reset(widgetRegistro);
+                } else {
+                    problemaVerificacion('Recarga la página para completar la verificación.');
+                }
+            } catch {
+                problemaVerificacion('Recarga la página para completar la verificación.');
+            }
+        }
+
+        function mostrarRegistro(mensaje, estado) {
+            const aviso = document.getElementById('registro-feedback');
+            aviso.textContent = mensaje;
+            aviso.dataset.state = estado;
+            aviso.hidden = false;
+        }
+
+        async function enviarAWhatsApp(event) {
             event.preventDefault();
+            if (registroEnCurso || registroGuardado) return;
+
+            const form = document.getElementById('whatsappForm');
+            if (!form.reportValidity()) return;
+            if (!tokenRegistro) {
+                mostrarRegistro('Completa la verificación de seguridad antes de enviar.', 'error');
+                return;
+            }
 
             const nombre = document.getElementById('nombre').value.trim();
             const comercio = document.getElementById('comercio').value.trim();
             const rubro = document.getElementById('rubro').value;
             const whatsapp = document.getElementById('whatsapp').value.trim();
             const producto = document.getElementById('producto').value.trim();
+            const consentimiento = document.getElementById('consentimiento_datos').checked;
+            const longitudValida = (valor, min, max) => valor.length >= min && valor.length <= max;
 
-            const mensaje = [
-                '¡Hola Viraliza Comayagua! Quiero solicitar mi video gratis para mi negocio.',
-                '',
-                '*Datos del negocio:*',
-                `- Propietario o encargado: ${nombre}`,
-                `- Comercio: ${comercio}`,
-                `- Rubro: ${rubro}`,
-                `- WhatsApp: ${whatsapp}`,
-                `- Producto o servicio: ${producto}`
-            ].join('\n');
+            if (!longitudValida(nombre, 2, 150) || !longitudValida(comercio, 2, 150) ||
+                !longitudValida(rubro, 2, 100) || !longitudValida(producto, 2, 500) ||
+                !/^[0-9]{8,15}$/.test(whatsapp) || !consentimiento) {
+                mostrarRegistro('Revisa que los campos estén completos y tengan al menos dos caracteres válidos. Debes aceptar el uso de tus datos.', 'error');
+                return;
+            }
 
-            window.location.assign(`https://wa.me/50492191396?text=${encodeURIComponent(mensaje)}`);
+            const datos = {
+                nombre_propietario: nombre,
+                nombre_comercio: comercio,
+                tipo_negocio: rubro,
+                whatsapp: whatsapp,
+                producto_estrella: producto,
+                consentimiento_datos: consentimiento,
+                turnstile_token: tokenRegistro
+            };
+            const campos = Array.from(form.querySelectorAll('input, select'));
+            const textoBoton = document.getElementById('registro-submit-texto');
+            const boton = document.getElementById('registro-submit');
+            registroEnCurso = true;
+            actualizarBotonRegistro();
+            campos.forEach(campo => { campo.disabled = true; });
+            boton.setAttribute('aria-busy', 'true');
+            textoBoton.textContent = 'Guardando tu registro…';
+            mostrarRegistro('Estamos enviando tu solicitud. Por favor, espera.', 'loading');
+            const controlador = new AbortController();
+            const temporizador = setTimeout(() => controlador.abort(), 20000);
+
+            try {
+                const respuesta = await fetch(REGISTRO_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos),
+                    credentials: 'omit',
+                    cache: 'no-store',
+                    signal: controlador.signal
+                });
+                const resultado = await respuesta.json().catch(() => null);
+                if (!respuesta.ok || resultado?.success !== true) {
+                    if (respuesta.status === 400) {
+                        throw new Error('Revisa los datos y completa de nuevo la verificación de seguridad.');
+                    }
+                    if (respuesta.status === 403) {
+                        throw new Error('No se pudo validar la seguridad. Completa de nuevo la verificación.');
+                    }
+                    throw new Error('No pudimos confirmar el registro. Inténtalo nuevamente en unos momentos.');
+                }
+
+                // Solo una confirmación del servidor habilita la continuación.
+                registroGuardado = true;
+                tokenRegistro = '';
+                const mensaje = [
+                    '¡Hola Viraliza Comayagua! Quiero coordinar mi video gratis para mi negocio.',
+                    '',
+                    '*Datos del negocio:*',
+                    `- Propietario o encargado: ${nombre}`,
+                    `- Comercio: ${comercio}`,
+                    `- Rubro: ${rubro}`,
+                    `- WhatsApp: ${whatsapp}`,
+                    `- Producto o servicio: ${producto}`
+                ].join('\n');
+                const enlace = `https://wa.me/50492191396?text=${encodeURIComponent(mensaje)}`;
+                const continuar = document.getElementById('registro-whatsapp-link');
+                continuar.href = enlace;
+                continuar.hidden = false;
+                textoBoton.textContent = 'Solicitud recibida';
+                estadoVerificacion('Verificación completada.');
+                mostrarRegistro('¡Solicitud recibida! Te estamos llevando a WhatsApp. Si no se abre, utiliza el enlace de abajo.', 'success');
+                // Misma pestaña para evitar bloqueos de ventanas emergentes en móviles.
+                try { window.location.assign(enlace); } catch { /* El enlace manual permanece disponible. */ }
+            } catch (error) {
+                let mensaje = 'No pudimos confirmar el registro. Revisa tu conexión e inténtalo de nuevo.';
+                if (error.name === 'AbortError') {
+                    mensaje = 'La solicitud tardó demasiado. No pudimos confirmar si se guardó; puedes volver a intentarlo.';
+                } else if (error instanceof Error && /^(Revisa los datos|No se pudo validar|No pudimos confirmar)/.test(error.message)) {
+                    mensaje = error.message;
+                }
+                mostrarRegistro(mensaje, 'error');
+                campos.forEach(campo => { campo.disabled = false; });
+                textoBoton.textContent = 'Registrar y continuar a WhatsApp';
+                reiniciarVerificacion();
+            } finally {
+                clearTimeout(temporizador);
+                registroEnCurso = false;
+                boton.removeAttribute('aria-busy');
+                actualizarBotonRegistro();
+            }
         }
     </script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=iniciarTurnstile&amp;render=explicit" async defer onerror="problemaVerificacion('No se pudo cargar la verificación. Recarga la página o contáctanos por WhatsApp.')"></script>
 </body>
 </html>
